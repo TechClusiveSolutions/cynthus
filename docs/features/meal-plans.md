@@ -170,15 +170,17 @@ owner), F14 (workspace creation needs no new Trust work), F16 (Places in Logisti
   `can_edit_meals`, `can_edit_settings`, `can_set_visibility` and `may_grant(target)`; `PlanRecurrence` (`none` or
   `repeat` with `until` or `count`; raises `InvalidRecurrence`).
 - `MealPlanMember` (`plan`, `user_id`, `role`, `source`, `granted_by`, `status`) and `MealPlanTemplate`.
-- Access requests reuse `EventRequest`, `EventRequestDecision` and `DecisionCondition` (ADR-013). No new decision
-  answer types or lifecycle actions.
+- Access requests build an `EventRequest` and decide it with the shared decision model (`DecisionPolicy`, decision
+  signals and `DecisionCache`, cynthus-shared issues 186 to 188). The meal module keeps the request's status, not the
+  decisions (revision of 2026-12-04). No new decision answer types or lifecycle actions.
 - Event and data classes for plan, member and access request created, updated and deleted, following the inventory
   pattern. `MealService` with a fixed `SERVICE_ID`, domain `CORE`. Fixtures beside the classes.
 
 ### cynthus-shared, messaging package (the same tagged release train as the model classes)
 
 - `public.meal.plan.requested` and `.responded` (copying the recipe files); `.access_requested`, `.access_answered`,
-  `.access_revoked`; additive fields on created, updated and deleted; invitation signal names reserved.
+  `.access_changed`, `.access_revoked`; `internal.meal.plan.recurrence_due` and `.access_expiry_due`; additive fields
+  on created, updated and deleted; invitation signal names reserved.
 
 ### cynthus-trust
 
@@ -190,10 +192,11 @@ owner), F14 (workspace creation needs no new Trust work), F16 (Places in Logisti
 ### cynthus-core, module `meal` (in the default domain group)
 
 - Schema `meal`; every table has `organization_id`, `workspace_id` and `deleted_at`. Tables: `plans`, `plan_slots`,
-  `plan_members`, `event_requests`, `decisions`, `decision_conditions` (the ADR-013 shape with a generic
-  `subject_type` and `subject_id` so invitations can reuse them), `templates`, `template_slots`,
-  `processed_requests`. Indexes: one live member per plan and user; one open request per plan and user; one plan per
-  `(series_id, series_index)`.
+  `plan_members`, `access_requests` (`plan_id`, `requestor_id`, `requested_role`, `status`, `expires_at`,
+  `decided_by`, and a generic `subject_type` and `subject_id` so invitations can reuse it), `templates`,
+  `template_slots`, `processed_requests`. No decision tables: each decision is published as a
+  `public.decision.event_request.*` signal and cached (revision of 2026-12-04, ADR-015). Indexes: one live member per
+  plan and user; one pending request per plan and user; one plan per `(series_id, series_index)`.
 - `PlanService`: create, get, list, update, delete, `create_next`. `TemplateService`: CRUD, `from_plan`,
   `create_plan`. `AccessService`: request, answer, revoke, change role, leave, list members. `RequestHandler`, as in
   recipe.
@@ -217,6 +220,29 @@ owner), F14 (workspace creation needs no new Trust work), F16 (Places in Logisti
   no SQL delete and no `session.delete` in the module; no module outside `meal` imports `meal.models`; every query
   filters `deleted_at IS NULL`.
 
+### Revision 2026-12-04 (ADR-015, issue 91)
+
+The owner approved these changes while ADR-015 was written. They override the text above where the two differ.
+
+- Decisions follow the partner service list ruling of 2026-11-25 (D9, D10): the meal module stores no decisions. The
+  status of an access request is resource state in `meal.access_requests` (`pending`, `allowed`, `denied`,
+  `expired`). A status moves once, from `pending` to a final value, and never back. Each decision is published as a
+  decision signal and cached (cynthus-shared issues 186 to 188, which S7 now depends on). A role holder acting within
+  their role is decided `approved` with answer reason `access_permitted`. AC16's "a decision is never updated" is
+  tested on the published decision signals: an answer publishes a new decision and never changes the first one.
+- An expired request publishes `public.meal.plan.access_answered` with status `expired`, as well as the `denied`
+  decision with answer reason `expired`. A second pending request answers 409 `AccessRequestAlreadyOpen`.
+- The workspace owner holds every privilege in the workspace (ADR-010), so the workspace owner also reads a private
+  plan and answers its access requests. This widens A4 and A5 and matches AC16.
+- `my_role` in a list or a response is one of the four plan roles, `owner` for the plan's owner, or null.
+- A role change publishes `public.meal.plan.access_changed`. `public.meal.plan.access_revoked` carries `reason`
+  (`revoked` or `left`).
+- Reserved invitation names: `public.meal.plan_invitation.sent`, `.answered` and `.cancelled`;
+  `public.meal.meal_invitation.sent`, `.answered` and `.cancelled`.
+- The plan facts (`created`, `updated`, `deleted`) are published by `cynthus-meal`, the handler, not by the Core API.
+- Feature Registry: FT-MP-012 templates and FT-MP-016 recurring plans (phase 2); FT-MP-013 sharing, FT-MP-014 access
+  requests and FT-MP-015 private plans (phase 3). FT-MP-011 was already used by the catalog.
+
 ## Slices
 
 No slice is bigger than M. Subtype is Infrastructure for documentation and Application for the rest.
@@ -236,8 +262,9 @@ No slice is bigger than M. Subtype is Infrastructure for documentation and Appli
 - S5 cynthus-core, size S: templates. Depends on S4.
 - S6 cynthus-core, size M: `plan_members`, the four roles in `PlanAccess`, the private rule, members list, change
   role, revoke, leave, `my_role` and `can_request_access`. Depends on S0 and S4.
-- S7 cynthus-core with the Scheduler, size M: access requests, answers, append-only decisions, 5-day expiry through
-  `internal.meal.plan.access_expiry_due`, signals. Depends on S6.
+- S7 cynthus-core with the Scheduler, size M: access requests (`meal.access_requests`), answers, decisions
+  published as signals and cached (no decision tables), 5-day expiry through `internal.meal.plan.access_expiry_due`,
+  signals. Depends on S6 and cynthus-shared issues 186 to 188.
 - S8 cynthus-core with the Scheduler, size M: recurring plans (`recurrence_due`, `create_next`, series edit and
   delete, idempotency). Depends on S4.
 - S9 cynthus-core tests/integration, size S: the end-to-end scenario. Depends on S5, S7, S8.
@@ -288,7 +315,7 @@ deploy. Each deploy needs the owner's explicit yes.
   manager within the grant rule may answer. A decision is never updated (a test that tries fails). A second open
   request and a role already held answer 409.
 - AC17 (feature integration, S7): with the clock injected, an unanswered request expires after 5 days through
-  `internal.meal.plan.access_expiry_due`. A decision with reason `expired` is recorded and a later answer gets
+  `internal.meal.plan.access_expiry_due`. A decision with reason `expired` is published and a later answer gets
   `AccessRequestNotPending`.
 - AC18 (feature integration, S8): `recurrence_due` creates the next plan 7 days before the start, copying duration,
   frequency, slots, visibility and place but no members or requests. A repeated signal creates one plan. It stops at

@@ -89,23 +89,71 @@ Features that are purely synchronous read/query operations (Browse, Search, Repo
   - Consumers: none
   - Synopsis: Browse meals by category is a read-only query
 - FT-MP-004
-  - Signal Namespace: `public.meal.plan.created`
+  - Signal Namespace: `public.meal.plan.requested`
   - Topic: public
   - Publisher: `cynthus-core-api`
+  - Consumers: `cynthus-meal`, `cynthus-audit`
+  - Synopsis: A caller asked the meal module to create, get, list, update or delete a plan or a template, or to request, answer, change, revoke or leave a plan role; the caller token travels as a message property
+- FT-MP-004
+  - Signal Namespace: `public.meal.plan.responded`
+  - Topic: public
+  - Publisher: `cynthus-meal`
+  - Consumers: `cynthus-core-api`, `cynthus-audit`
+  - Synopsis: The meal module's answer to a request, with the same operation and correlation id, an HTTP-style status and the result or a named error with a plain-sentence message
+- FT-MP-004
+  - Signal Namespace: `public.meal.plan.created`
+  - Topic: public
+  - Publisher: `cynthus-meal`
   - Consumers: `cynthus-analysis`, `cynthus-scheduler`, `cynthus-audit`
-  - Synopsis: A new meal plan was created for a workspace
+  - Synopsis: A new meal plan was created for a workspace; carries the owner, frequency, visibility and series
 - FT-MP-004
   - Signal Namespace: `public.meal.plan.updated`
   - Topic: public
-  - Publisher: `cynthus-core-api`
+  - Publisher: `cynthus-meal`
   - Consumers: `cynthus-analysis`, `cynthus-scheduler`, `cynthus-audit`
-  - Synopsis: An existing meal plan was modified
+  - Synopsis: An existing meal plan was modified; carries the owner, frequency, visibility and series
 - FT-MP-004
   - Signal Namespace: `public.meal.plan.deleted`
   - Topic: public
-  - Publisher: `cynthus-core-api`
+  - Publisher: `cynthus-meal`
   - Consumers: `cynthus-analysis`, `cynthus-scheduler`, `cynthus-audit`
-  - Synopsis: A meal plan was removed
+  - Synopsis: A meal plan was soft deleted; carries the owner, frequency, visibility and series
+- FT-MP-014
+  - Signal Namespace: `public.meal.plan.access_requested`
+  - Topic: public
+  - Publisher: `cynthus-meal`
+  - Consumers: `cynthus-core-api`, `cynthus-notification`, `cynthus-audit`
+  - Synopsis: A member asked for a role on a plan; the request is pending for 5 days (ADR-015)
+- FT-MP-014
+  - Signal Namespace: `public.meal.plan.access_answered`
+  - Topic: public
+  - Publisher: `cynthus-meal`
+  - Consumers: `cynthus-core-api`, `cynthus-notification`, `cynthus-audit`
+  - Synopsis: An access request was allowed, denied or expired; an allowed request grants the role
+- FT-MP-013
+  - Signal Namespace: `public.meal.plan.access_changed`
+  - Topic: public
+  - Publisher: `cynthus-meal`
+  - Consumers: `cynthus-core-api`, `cynthus-notification`, `cynthus-audit`
+  - Synopsis: A member's role on a plan was changed
+- FT-MP-013
+  - Signal Namespace: `public.meal.plan.access_revoked`
+  - Topic: public
+  - Publisher: `cynthus-meal`
+  - Consumers: `cynthus-core-api`, `cynthus-notification`, `cynthus-audit`
+  - Synopsis: A member's role on a plan ended, because it was revoked or the member left; access ends at once
+- FT-MP-014
+  - Signal Namespace: `internal.meal.plan.access_expiry_due`
+  - Topic: internal
+  - Publisher: `cynthus-scheduler`
+  - Consumers: `cynthus-meal`
+  - Synopsis: Daily tick; the meal module expires pending access requests past their 5 days
+- FT-MP-016
+  - Signal Namespace: `internal.meal.plan.recurrence_due`
+  - Topic: internal
+  - Publisher: `cynthus-scheduler`
+  - Consumers: `cynthus-meal`
+  - Synopsis: Daily tick; the meal module creates the next plan of each series 7 days before the current plan starts
 - FT-MP-006
   - Signal Namespace: `public.meal.recipes.associated`
   - Topic: public
@@ -148,6 +196,12 @@ Features that are purely synchronous read/query operations (Browse, Search, Repo
   - Publisher: `cynthus-profile`
   - Consumers: `cynthus-chat`, `cynthus-core-api`
   - Synopsis: User updated their current Energy Banker spoon budget
+
+**Meal plans (ADR-015).** The meal module of cynthus-core answers the plan, template and plan-role requests; templates
+use the same request and response pair with their own operations. Each access decision is also published as a
+`public.decision.event_request.*` signal and cached; the meal module stores no decisions. These names are reserved for
+the invitations sequence and are not built: `public.meal.plan_invitation.sent`, `.answered` and `.cancelled`;
+`public.meal.meal_invitation.sent`, `.answered` and `.cancelled`. Dates are `YYYY-MM-DD` UTC dates.
 
 ### Sample Payloads - Meal Planning
 
@@ -210,16 +264,111 @@ Features that are purely synchronous read/query operations (Browse, Search, Repo
   "due_at": "2027-01-16T08:00:00Z"
 }
 
+// public.meal.plan.requested
+{
+  "schema_version": 1,
+  "operation": "create",
+  "plan_id": null,
+  "data": {
+    "name": "School week",
+    "owner_id": null,
+    "duration": {"kind": "week"},
+    "frequency": {"kind": "three_a_day"},
+    "start_date": "2027-01-18",
+    "recurrence": {"kind": "repeat", "count": 4},
+    "place_id": null
+  }
+}
+
+// public.meal.plan.responded
+{
+  "schema_version": 1,
+  "operation": "create",
+  "status": 201,
+  "result": {
+    "plan_id": "7c1f0e2a-3b4d-4e5f-8a9b-0c1d2e3f4a5b",
+    "end_date": "2027-01-24",
+    "visibility": "workspace",
+    "my_role": "owner",
+    "can_request_access": false
+  },
+  "error": null
+}
+
 // public.meal.plan.created
 {
-  "plan_id": "pln_p3q4r5",
-  "workspace_id": "ws_d4e5f6",
-  "created_by": "usr_a1b2c3",
+  "schema_version": 2,
+  "plan_id": "7c1f0e2a-3b4d-4e5f-8a9b-0c1d2e3f4a5b",
+  "workspace_id": "3e2d1c0b-9a8f-4e7d-8c6b-5a4f3e2d1c0b",
+  "owner_id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+  "created_by": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
   "horizon": "week",
-  "start_date": "2027-01-20",
-  "end_date": "2027-01-26",
-  "meal_count": 14,
-  "astri_assisted": true
+  "start_date": "2027-01-18",
+  "end_date": "2027-01-24",
+  "meal_count": 21,
+  "astri_assisted": false,
+  "frequency": {"kind": "three_a_day"},
+  "visibility": "workspace",
+  "series_id": "5d6e7f80-9a1b-4c2d-8e3f-4a5b6c7d8e9f"
+}
+
+// public.meal.plan.access_requested
+{
+  "schema_version": 1,
+  "request_id": "0f9e8d7c-6b5a-4f3e-9d2c-1b0a9f8e7d6c",
+  "event_request_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+  "plan_id": "7c1f0e2a-3b4d-4e5f-8a9b-0c1d2e3f4a5b",
+  "workspace_id": "3e2d1c0b-9a8f-4e7d-8c6b-5a4f3e2d1c0b",
+  "requestor_id": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
+  "requested_role": "contributor",
+  "expires_at": "2027-01-15T14:00:00Z"
+}
+
+// public.meal.plan.access_answered
+{
+  "schema_version": 1,
+  "request_id": "0f9e8d7c-6b5a-4f3e-9d2c-1b0a9f8e7d6c",
+  "event_request_id": "d4e5f6a7-b8c9-4d0e-8f1a-2b3c4d5e6f7a",
+  "plan_id": "7c1f0e2a-3b4d-4e5f-8a9b-0c1d2e3f4a5b",
+  "workspace_id": "3e2d1c0b-9a8f-4e7d-8c6b-5a4f3e2d1c0b",
+  "requestor_id": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
+  "status": "allowed",
+  "role": "contributor",
+  "decided_by": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d"
+}
+
+// public.meal.plan.access_changed
+{
+  "schema_version": 1,
+  "plan_id": "7c1f0e2a-3b4d-4e5f-8a9b-0c1d2e3f4a5b",
+  "workspace_id": "3e2d1c0b-9a8f-4e7d-8c6b-5a4f3e2d1c0b",
+  "user_id": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
+  "previous_role": "contributor",
+  "role": "admin",
+  "changed_by": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d"
+}
+
+// public.meal.plan.access_revoked
+{
+  "schema_version": 1,
+  "plan_id": "7c1f0e2a-3b4d-4e5f-8a9b-0c1d2e3f4a5b",
+  "workspace_id": "3e2d1c0b-9a8f-4e7d-8c6b-5a4f3e2d1c0b",
+  "user_id": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
+  "role": "admin",
+  "reason": "revoked",
+  "revoked_by": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d"
+}
+
+// internal.meal.plan.access_expiry_due
+{
+  "schema_version": 1,
+  "due_on": "2027-01-15"
+}
+
+// internal.meal.plan.recurrence_due
+{
+  "schema_version": 1,
+  "due_on": "2027-01-15"
 }
 
 // public.meal.vote.initiated
