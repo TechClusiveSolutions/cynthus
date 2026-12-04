@@ -44,7 +44,9 @@ Reading a plan with `workspace` visibility is visibility, not a role: every memb
 ### Plan permissions and roles
 
 A plan has an owner and zero or more members with a plan role. The plan's owner is chosen at creation and defaults to
-the caller. A plan role gives some of four permissions:
+the caller. When the creator is not the owner, the creator is given `plan_manager` on the plan at creation (`source`
+`creator`), so they keep access if the plan is made private. The same applies to templates. A plan role gives some of
+four permissions:
 
 - `read`: see the plan, its slots and its meals.
 - `write`: change the content: add, change and remove meals, their recipe, time, place, status and notes.
@@ -68,7 +70,8 @@ Rules:
   `plan_super_admin`. The plan role never changes what the holder can do anywhere else.
 - **Joining a workspace gives no right to create or change resources** beyond what the workspace role allows.
 - A plan role is held by a member row with `user_id`, `role`, `status`, `source` and `granted_by`. In this work a role
-  comes only from an allowed access request (`source` `access_request`).
+  comes from an allowed access request (`source` `access_request`) or from creating a plan for another owner (`source`
+  `creator`).
 
 ### Private plans: an exception to ADR-010
 

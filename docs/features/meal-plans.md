@@ -143,7 +143,7 @@ owner), F14 (workspace creation needs no new Trust work), F16 (Places in Logisti
 - A7: Auth adds `meal:read` and `meal:write` to every role. The permission means "may call the API"; the plan role
   decides what happens, and only `PlanAccess` decides it.
 - A8: Templates hold name, duration, frequency, slots and place; no dates or recurrence; same two visibility values;
-  edited by the owner, the creator and a `super_admin`; no roles of their own. A plan can be saved as a template and
+  edited by the owner and the workspace owner, and by the creator through `plan_manager` (revision 2026-12-04). A plan can be saved as a template and
   created from one. Meals are copied once #130 meals exist.
 - A9: No web pages in this plan (they follow in a web plan with WCAG 2 AA and screen reader checks), including the
   workspace confirmation page and the owner dropdown.
@@ -247,6 +247,8 @@ The owner approved these changes while ADR-015 was written. They override the te
 - The same applies to the owner's clarifications above: a `super_admin` does not answer access requests, the
   five roles replace the four, and the workspace owner deletes as well as the plan's owner.
 - `my_role` in a list or a response is one of the five plan roles, `owner` for the plan's owner, or null.
+- A creator who is not the owner gets `plan_manager` at creation (`source` `creator`), for plans and templates. This
+  replaces the `super_admin` edit right in A8 and keeps AC6's create-for-the-workspace-owner path readable.
 - A role change publishes `public.meal.plan.access_changed`. `public.meal.plan.access_revoked` carries `reason`
   (`revoked` or `left`).
 - Reserved invitation names: `public.meal.plan_invitation.sent`, `.answered` and `.cancelled`;

@@ -488,7 +488,7 @@ Features are organized by functional domain. Each entry includes a stable featur
 **FT-MP-012 - Meal Plan Templates**
 > As a user, I want the ability to save a meal plan as a template and create new plans from my templates.
 
-- Description: A template keeps a plan's name, duration, frequency, slots and place, without dates or recurrence. A plan can be saved as a template, and a plan can be created from a template with a start date. Deleting a template leaves the plans made from it. Templates are edited by their owner, their creator and a workspace super admin.
+- Description: A template keeps a plan's name, duration, frequency, slots and place, without dates or recurrence. A plan can be saved as a template, and a plan can be created from a template with a start date. Deleting a template leaves the plans made from it. Templates are edited by their owner and the workspace owner; a creator who is not the owner is given the manager role on the template.
 - Priority: High
 - Implementation Phase: 2
 - Available To: Residential, Commercial
