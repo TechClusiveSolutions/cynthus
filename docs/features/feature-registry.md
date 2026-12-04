@@ -411,7 +411,7 @@ Features are organized by functional domain. Each entry includes a stable featur
 **FT-MP-004 - Create a Meal Plan**
 > As a user, I want the ability to create a meal plan for a day, week, or month.
 
-- Description: Planning canvas allowing users to schedule meals across a defined time horizon, with optional Astri-assisted population based on preferences and inventory state.
+- Description: Planning canvas allowing users to schedule meals across a defined time horizon, with optional Astri-assisted population based on preferences and inventory state. A plan belongs to a workspace and has an owner. Its duration is a day, a week, two weeks, a month or a year, or a custom 1 to 366 days. Its frequency is one, two or three meals a day, three meals and snacks, or a custom 1 to 48 labeled slots. Plans can be listed, read, changed and deleted. See `docs/features/meal-plans.md`.
 - Priority: High
 - Implementation Phase: 1
 - Available To: Residential, Commercial
@@ -482,6 +482,61 @@ Features are organized by functional domain. Each entry includes a stable featur
 - Implementation Phase: 4
 - Available To: Residential, Commercial
 - Subscription Tiers: MP-Premium, MI-Premium
+
+---
+
+**FT-MP-012 - Meal Plan Templates**
+> As a user, I want the ability to save a meal plan as a template and create new plans from my templates.
+
+- Description: A template keeps a plan's name, duration, frequency, slots and place, without dates or recurrence. A plan can be saved as a template, and a plan can be created from a template with a start date. Deleting a template leaves the plans made from it. Templates are edited by their owner and the workspace owner; a creator who is not the owner is given the manager role on the template.
+- Priority: High
+- Implementation Phase: 2
+- Available To: Residential, Commercial
+- Subscription Tiers: MP-Basic, MI-Basic
+
+---
+
+**FT-MP-013 - Share a Meal Plan**
+> As a user, I want the ability to share my meal plans with the other members of my workspace and give them a role on a plan.
+
+- Description: A new plan is listable and readable by every member of its workspace. Members ask for a plan role (plan viewer, contributor, manager, admin or super admin), granted per plan, and the plan's owner, the workspace owner, a plan admin or a plan super admin allows or denies it. A plan role may be above the member's workspace role, for that plan only, and no workspace role gives a plan role. Roles can be changed or revoked, and a member can leave a plan. Only the plan's owner and the workspace owner delete a plan. See ADR-015.
+- Priority: High
+- Implementation Phase: 3
+- Available To: Residential, Commercial
+- Subscription Tiers: MP-Basic, MI-Basic
+
+---
+
+**FT-MP-014 - Request Access to a Meal Plan**
+> As a user, I want the ability to ask for a role on a meal plan in my workspace and to answer the requests for my own plans.
+
+- Description: A member asks for a role on a plan they can read. The plan's owner and the workspace owner answer with any role; a plan super admin answers up to plan super admin and a plan admin up to plan admin. A plan manager does not answer. A request nobody answers expires after 5 days. Every decision is published as a decision signal (ADR-013, ADR-015).
+- Priority: High
+- Implementation Phase: 3
+- Available To: Residential, Commercial
+- Subscription Tiers: MP-Basic, MI-Basic
+
+---
+
+**FT-MP-015 - Make a Meal Plan Private**
+> As a user, I want the ability to make my meal plans private.
+
+- Description: A private plan is listed and read only by its owner, the workspace owner and the members holding a plan role on it. Everyone else, a workspace super admin without a plan role included, gets "not found". The plan's owner, the workspace owner, a plan manager, a plan admin and a plan super admin set the visibility. This is a recorded exception to ADR-010 (ADR-015).
+- Priority: High
+- Implementation Phase: 3
+- Available To: Residential, Commercial
+- Subscription Tiers: MP-Basic, MI-Basic
+
+---
+
+**FT-MP-016 - Recurring Meal Plans**
+> As a user, I want my meal plans to repeat, until a date or for a number of times.
+
+- Description: A plan repeats until a date or for 1 to 100 plans. The next plan of a series is created 7 days before the current one starts, with the same duration, frequency, slots, visibility and place, and without members or requests. A series edit changes the plans that have not started; deleting the series deletes them.
+- Priority: High
+- Implementation Phase: 2
+- Available To: Residential, Commercial
+- Subscription Tiers: MP-Basic, MI-Basic
 
 ---
 
@@ -1204,12 +1259,12 @@ Features are organized by functional domain. Each entry includes a stable featur
   - Domain Focus: Core MVP: single-user accounts, on-demand meal suggestions, basic inventory, recipe library, AI companion (single-session, no cross-session memory)
 - 2
   - Target: Q2 2027
-  - Feature IDs: FT-IM-001-003, FT-IM-005, FT-IM-007, FT-RM-001-003, FT-AM-002, FT-RT-002
+  - Feature IDs: FT-MP-012, FT-MP-016, FT-IM-001-003, FT-IM-005, FT-IM-007, FT-RM-001-003, FT-AM-002, FT-RT-002
   - Astri Version: Astri v1.5
   - Domain Focus: Inventory intelligence, full profile management (soft prefs + hard constraints), recipe library, favorites. Astri gains profile persistence and inventory-aware proactive suggestions.
 - 3
   - Target: Q4 2027
-  - Feature IDs: FT-MP-006-009, FT-GM-001-003, FT-IM-002, FT-IM-004, FT-IM-006, FT-IM-008, FT-MS-001-003, FT-BL-001, FT-AM-003, FT-AX-001-002
+  - Feature IDs: FT-MP-006-009, FT-MP-013-015, FT-GM-001-003, FT-IM-002, FT-IM-004, FT-IM-006, FT-IM-008, FT-MS-001-003, FT-BL-001, FT-AM-003, FT-AX-001-002
   - Astri Version: Astri v2.0
   - Domain Focus: Multi-user group workspaces, real-time messaging, group meal voting, billing, subscription management, accessibility. Astri becomes group-aware, understanding all member profiles simultaneously.
 - 4

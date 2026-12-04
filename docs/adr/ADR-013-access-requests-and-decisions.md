@@ -3,6 +3,7 @@
 **Status:** Proposed (2026-11-12)
 **Relates to:** ADR-009 (the Service object), ADR-010 (tenants, owners and billing), ADR-011 (soft deletes, workflow
 tests), cynthus-shared issue 93 (the event model).
+**See also:** ADR-015 (meal plan access requests on this flow, with decisions published as signals).
 
 ## Context
 

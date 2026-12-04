@@ -1,7 +1,7 @@
 # Signals by service
 
 **Version:** 1.0 (2026-11-03)  
-**Generated from:** `signal-catalog.md` v1.0 (206 signals with a publisher and consumers; 35 more features are synchronous or in-process and publish nothing). The tables are derived from the catalog: when the catalog changes, update them to match.  
+**Generated from:** `signal-catalog.md` v1.0 (214 signals with a publisher and consumers; 35 more features are synchronous or in-process and publish nothing). The tables are derived from the catalog: when the catalog changes, update them to match.  
 **Supersedes:** `signal-handling-matrix.md` (2026-06-01, topic-level), now in `archive/signals/`.
 
 ## How to read this
@@ -13,11 +13,14 @@
 ## Summary
 
 - `cynthus-core-api`
-  - Publishes: 70
-  - Consumes: 30
+  - Publishes: 68
+  - Consumes: 35
 - `cynthus-core-cache`
   - Publishes: 1
   - Consumes: 10
+- `cynthus-meal`
+  - Publishes: 8
+  - Consumes: 3
 - `cynthus-inventory`
   - Publishes: 19
   - Consumes: 5
@@ -31,20 +34,20 @@
   - Publishes: 22
   - Consumes: 4
 - `cynthus-scheduler`
-  - Publishes: 9
+  - Publishes: 11
   - Consumes: 13
 - `cynthus-worker`
   - Publishes: 11
   - Consumes: 7
 - `cynthus-notification`
   - Publishes: 0
-  - Consumes: 41
+  - Consumes: 45
 - `cynthus-identity`
   - Publishes: 3
   - Consumes: 13
 - `cynthus-audit`
   - Publishes: 1
-  - Consumes: 154
+  - Consumes: 160
 - `cynthus-chat`
   - Publishes: 10
   - Consumes: 35
@@ -79,7 +82,7 @@
 
 Primary edge for user interactions; context assembly.
 
-**Publishes (70 signals)**
+**Publishes (68 signals)**
 
 - `public.partner.service_list.requested`
   - Topic: public
@@ -99,15 +102,9 @@ Primary edge for user interactions; context assembly.
 - `internal.meal.suggestion_schedule.configured`
   - Topic: internal
   - Consumers: `cynthus-scheduler`
-- `public.meal.plan.created`
+- `public.meal.plan.requested`
   - Topic: public
-  - Consumers: `cynthus-analysis`, `cynthus-scheduler`, `cynthus-audit`
-- `public.meal.plan.updated`
-  - Topic: public
-  - Consumers: `cynthus-analysis`, `cynthus-scheduler`, `cynthus-audit`
-- `public.meal.plan.deleted`
-  - Topic: public
-  - Consumers: `cynthus-analysis`, `cynthus-scheduler`, `cynthus-audit`
+  - Consumers: `cynthus-meal`, `cynthus-audit`
 - `public.meal.recipes.associated`
   - Topic: public
   - Consumers: `cynthus-recipe`, `cynthus-analysis`, `cynthus-audit`
@@ -292,7 +289,7 @@ Primary edge for user interactions; context assembly.
   - Topic: public
   - Consumers: `cynthus-profile`, `cynthus-audit`
 
-**Consumes (30 signals)**
+**Consumes (35 signals)**
 
 - `public.partner.service_list.responded`: `cynthus-partner-api`
 - `public.shopping_list.list.responded`: `cynthus-shopping`
@@ -324,6 +321,11 @@ Primary edge for user interactions; context assembly.
 - `public.inventory.owner.responded`: `cynthus-inventory`
 - `public.inventory.list.updated`: `cynthus-inventory`
 - `public.profile.profile.responded`: `cynthus-profile`
+- `public.meal.plan.responded`: `cynthus-meal`
+- `public.meal.plan.access_requested`: `cynthus-meal`
+- `public.meal.plan.access_answered`: `cynthus-meal`
+- `public.meal.plan.access_changed`: `cynthus-meal`
+- `public.meal.plan.access_revoked`: `cynthus-meal`
 
 ### `cynthus-core-web`
 
@@ -495,6 +497,43 @@ Recipe ingestion and storage.
 - `internal.recipe.nutrition.enriched`: `cynthus-worker`
 - `public.recipe.substitution.suggested`: `cynthus-chat`
 
+### `cynthus-meal`
+
+Meal plans, templates and plan roles (a module of the cynthus-core domain image; ADR-015).
+
+**Publishes (8 signals)**
+
+- `public.meal.plan.responded`
+  - Topic: public
+  - Consumers: `cynthus-core-api`, `cynthus-audit`
+- `public.meal.plan.created`
+  - Topic: public
+  - Consumers: `cynthus-analysis`, `cynthus-scheduler`, `cynthus-audit`
+- `public.meal.plan.updated`
+  - Topic: public
+  - Consumers: `cynthus-analysis`, `cynthus-scheduler`, `cynthus-audit`
+- `public.meal.plan.deleted`
+  - Topic: public
+  - Consumers: `cynthus-analysis`, `cynthus-scheduler`, `cynthus-audit`
+- `public.meal.plan.access_requested`
+  - Topic: public
+  - Consumers: `cynthus-core-api`, `cynthus-notification`, `cynthus-audit`
+- `public.meal.plan.access_answered`
+  - Topic: public
+  - Consumers: `cynthus-core-api`, `cynthus-notification`, `cynthus-audit`
+- `public.meal.plan.access_changed`
+  - Topic: public
+  - Consumers: `cynthus-core-api`, `cynthus-notification`, `cynthus-audit`
+- `public.meal.plan.access_revoked`
+  - Topic: public
+  - Consumers: `cynthus-core-api`, `cynthus-notification`, `cynthus-audit`
+
+**Consumes (3 signals)**
+
+- `public.meal.plan.requested`: `cynthus-core-api`
+- `internal.meal.plan.access_expiry_due`: `cynthus-scheduler`
+- `internal.meal.plan.recurrence_due`: `cynthus-scheduler`
+
 ### `cynthus-logistics`
 
 Inventory logistics (movement between locations, ordering, delivery).
@@ -639,7 +678,7 @@ The first three signals are implemented as `public.shopping_list.list.created`, 
 
 Periodic time-based task management.
 
-**Publishes (9 signals)**
+**Publishes (11 signals)**
 
 - `internal.meal.suggestion_schedule.triggered`
   - Topic: internal
@@ -668,13 +707,19 @@ Periodic time-based task management.
 - `internal.account.deletion_confirmed`
   - Topic: internal
   - Consumers: `cynthus-core-api`, `cynthus-worker`, `cynthus-audit`
+- `internal.meal.plan.access_expiry_due`
+  - Topic: internal
+  - Consumers: `cynthus-meal`
+- `internal.meal.plan.recurrence_due`
+  - Topic: internal
+  - Consumers: `cynthus-meal`
 
 **Consumes (13 signals)**
 
 - `internal.meal.suggestion_schedule.configured`: `cynthus-core-api`
-- `public.meal.plan.created`: `cynthus-core-api`
-- `public.meal.plan.updated`: `cynthus-core-api`
-- `public.meal.plan.deleted`: `cynthus-core-api`
+- `public.meal.plan.created`: `cynthus-meal`
+- `public.meal.plan.updated`: `cynthus-meal`
+- `public.meal.plan.deleted`: `cynthus-meal`
 - `public.inventory.item.added`: `cynthus-inventory`
 - `public.inventory.item.updated`: `cynthus-inventory`
 - `public.inventory.item.removed`: `cynthus-inventory`
@@ -745,7 +790,7 @@ No signals in the catalog.
 
 Notifications (named in the catalog, not in ADD 6.0).
 
-**Consumes (41 signals)**, by domain: Access Control 3; Account Management 1; Clinical Monitoring 1; Data Analytics and Dashboards 1; Engagement Management 4; Group Management 4; Inventory Management 7; Meal Planning 4; Messaging 1; Platform Infrastructure 1; Recipe Management 1; Reporting and Compliance 1; Security and Identity 1; Service and Resource Management 5; Shopping List 6.
+**Consumes (45 signals)**, by domain: Access Control 3; Account Management 1; Clinical Monitoring 1; Data Analytics and Dashboards 1; Engagement Management 4; Group Management 4; Inventory Management 7; Meal Planning 8; Messaging 1; Platform Infrastructure 1; Recipe Management 1; Reporting and Compliance 1; Security and Identity 1; Service and Resource Management 5; Shopping List 6.
 
 ## Cynthus Trust (closed source)
 
@@ -791,7 +836,7 @@ Auditing and compliance.
   - Topic: audit
   - Consumers: none
 
-**Consumes (154 signals)**, by domain: AI Companion 4; Access Control 5; Account Management 15; Billing Management 3; Clinical Monitoring 5; Contribution Management 1; Engagement Management 6; Group Management 8; Inventory Management 29; Live Companion 2; Meal Planning 12; Messaging 4; Partner 2; Rating Management 2; Recipe Management 13; Security and Identity 11; Service and Resource Management 11; Shopping List 18; Tag Management 3.
+**Consumes (160 signals)**, by domain: AI Companion 4; Access Control 5; Account Management 15; Billing Management 3; Clinical Monitoring 5; Contribution Management 1; Engagement Management 6; Group Management 8; Inventory Management 29; Live Companion 2; Meal Planning 18; Messaging 4; Partner 2; Rating Management 2; Recipe Management 13; Security and Identity 11; Service and Resource Management 11; Shopping List 18; Tag Management 3.
 
 ### `cynthus-trust-cache`
 
@@ -878,9 +923,9 @@ Sentiment, biometric trend, energy level and dietary trend analysis.
 
 - `public.meal.suggestion.accepted`: `cynthus-core-api`
 - `public.meal.suggestion.denied`: `cynthus-core-api`
-- `public.meal.plan.created`: `cynthus-core-api`
-- `public.meal.plan.updated`: `cynthus-core-api`
-- `public.meal.plan.deleted`: `cynthus-core-api`
+- `public.meal.plan.created`: `cynthus-meal`
+- `public.meal.plan.updated`: `cynthus-meal`
+- `public.meal.plan.deleted`: `cynthus-meal`
 - `public.meal.recipes.associated`: `cynthus-core-api`
 - `public.meal.vote.cast`: `cynthus-core-api`
 - `public.inventory.item.expiry_approaching`: `cynthus-scheduler`
