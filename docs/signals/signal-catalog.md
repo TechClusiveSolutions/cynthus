@@ -320,7 +320,7 @@ the invitations sequence and are not built: `public.meal.plan_invitation.sent`, 
   "plan_id": "7c1f0e2a-3b4d-4e5f-8a9b-0c1d2e3f4a5b",
   "workspace_id": "3e2d1c0b-9a8f-4e7d-8c6b-5a4f3e2d1c0b",
   "requestor_id": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
-  "requested_role": "contributor",
+  "requested_role": "plan_contributor",
   "expires_at": "2027-01-15T14:00:00Z"
 }
 
@@ -333,7 +333,7 @@ the invitations sequence and are not built: `public.meal.plan_invitation.sent`, 
   "workspace_id": "3e2d1c0b-9a8f-4e7d-8c6b-5a4f3e2d1c0b",
   "requestor_id": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
   "status": "allowed",
-  "role": "contributor",
+  "role": "plan_contributor",
   "decided_by": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d"
 }
 
@@ -343,8 +343,8 @@ the invitations sequence and are not built: `public.meal.plan_invitation.sent`, 
   "plan_id": "7c1f0e2a-3b4d-4e5f-8a9b-0c1d2e3f4a5b",
   "workspace_id": "3e2d1c0b-9a8f-4e7d-8c6b-5a4f3e2d1c0b",
   "user_id": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
-  "previous_role": "contributor",
-  "role": "admin",
+  "previous_role": "plan_contributor",
+  "role": "plan_manager",
   "changed_by": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d"
 }
 
@@ -354,7 +354,7 @@ the invitations sequence and are not built: `public.meal.plan_invitation.sent`, 
   "plan_id": "7c1f0e2a-3b4d-4e5f-8a9b-0c1d2e3f4a5b",
   "workspace_id": "3e2d1c0b-9a8f-4e7d-8c6b-5a4f3e2d1c0b",
   "user_id": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
-  "role": "admin",
+  "role": "plan_manager",
   "reason": "revoked",
   "revoked_by": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d"
 }

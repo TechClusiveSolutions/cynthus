@@ -156,8 +156,9 @@ services keep: inventory, recipes, shopping lists, profiles), **members** (who h
 
 - **Write includes soft delete** (ADR-011).
 - **Private content** is readable only by its owner and by `super_admin`. Every other role reads non-private content
-  only. Content has no `private` flag yet; adding it is its own change. ADR-015 makes one exception: a private meal
-  plan is also readable by the workspace owner and the members who hold a plan role on it.
+  only. Content has no `private` flag yet; adding it is its own change. ADR-015 changes this for meal plans: a private
+  plan is readable by its owner, the workspace owner and the members who hold a plan role on it, and not by a
+  workspace `super_admin` without a plan role.
 - **Grant:** nobody grants a role above their own, and nobody grants `owner` (ADR-013). A decision that grants a role is
   checked against the role of the person deciding.
 - **Owner** is not a role. The owner holds every privilege in their own tenant and workspace and is the only one who can

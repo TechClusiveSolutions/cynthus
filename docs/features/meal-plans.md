@@ -232,9 +232,21 @@ The owner approved these changes while ADR-015 was written. They override the te
   tested on the published decision signals: an answer publishes a new decision and never changes the first one.
 - An expired request publishes `public.meal.plan.access_answered` with status `expired`, as well as the `denied`
   decision with answer reason `expired`. A second pending request answers 409 `AccessRequestAlreadyOpen`.
-- The workspace owner holds every privilege in the workspace (ADR-010), so the workspace owner also reads a private
-  plan and answers its access requests. This widens A4 and A5 and matches AC16.
-- `my_role` in a list or a response is one of the four plan roles, `owner` for the plan's owner, or null.
+- Owners hold every privilege (rule 1), and roles do not flow down (rule 2). The workspace owner reads every plan in
+  the workspace, private ones included, answers access requests and deletes. A workspace `super_admin` has no plan
+  rights without a plan role.
+- Plan permissions are read, write (meals), manage (settings and visibility) and grant. Five plan roles, all granted
+  per plan: `plan_viewer` (read), `plan_contributor` (read, write), `plan_manager` (read, write, manage),
+  `plan_admin` (manager plus grant up to `plan_admin`) and `plan_super_admin` (manager plus grant up to
+  `plan_super_admin`). Delete and transfer belong to owners only. This replaces the four roles of A5, D3's "a
+  manager" setting visibility now reads "a role with manage", and `PlanRole` gains `can_grant` and the fifth member.
+- AC13, AC14 and AC16 change to match: a workspace `super_admin` without a plan role is treated as any member (404 on
+  a private plan, 403 on edits); the table-driven test covers the five roles, the plan's owner and the workspace
+  owner against read, write, manage, grant and delete; `plan_manager` cannot answer a request; `plan_admin` cannot
+  grant `plan_super_admin`.
+- The same applies to the owner's clarifications above: a `super_admin` does not answer access requests, the
+  five roles replace the four, and the workspace owner deletes as well as the plan's owner.
+- `my_role` in a list or a response is one of the five plan roles, `owner` for the plan's owner, or null.
 - A role change publishes `public.meal.plan.access_changed`. `public.meal.plan.access_revoked` carries `reason`
   (`revoked` or `left`).
 - Reserved invitation names: `public.meal.plan_invitation.sent`, `.answered` and `.cancelled`;
@@ -260,7 +272,7 @@ No slice is bigger than M. Subtype is Infrastructure for documentation and Appli
   `PlanAccess` (owner and visibility), handler, routes, signals, soft delete, create-as rules, `workspace_required`,
   lint and boundary rules. Depends on S1, S2, S3.
 - S5 cynthus-core, size S: templates. Depends on S4.
-- S6 cynthus-core, size M: `plan_members`, the four roles in `PlanAccess`, the private rule, members list, change
+- S6 cynthus-core, size M: `plan_members`, the five plan roles of the 2026-12-04 revision in `PlanAccess`, the private rule, members list, change
   role, revoke, leave, `my_role` and `can_request_access`. Depends on S0 and S4.
 - S7 cynthus-core with the Scheduler, size M: access requests (`meal.access_requests`), answers, decisions
   published as signals and cached (no decision tables), 5-day expiry through `internal.meal.plan.access_expiry_due`,

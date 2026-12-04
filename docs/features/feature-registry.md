@@ -499,7 +499,7 @@ Features are organized by functional domain. Each entry includes a stable featur
 **FT-MP-013 - Share a Meal Plan**
 > As a user, I want the ability to share my meal plans with the other members of my workspace and give them a role on a plan.
 
-- Description: A new plan is listable and readable by every member of its workspace. Members ask for a plan role (viewer, contributor, admin or manager), and the plan's owner, the workspace owner, a super admin or a plan manager allows or denies it. A plan role may be above the member's workspace role, for that plan only. Roles can be changed or revoked, and a member can leave a plan. Only the plan's owner, the workspace owner and a super admin delete a plan. See ADR-015.
+- Description: A new plan is listable and readable by every member of its workspace. Members ask for a plan role (plan viewer, contributor, manager, admin or super admin), granted per plan, and the plan's owner, the workspace owner, a plan admin or a plan super admin allows or denies it. A plan role may be above the member's workspace role, for that plan only, and no workspace role gives a plan role. Roles can be changed or revoked, and a member can leave a plan. Only the plan's owner and the workspace owner delete a plan. See ADR-015.
 - Priority: High
 - Implementation Phase: 3
 - Available To: Residential, Commercial
@@ -510,7 +510,7 @@ Features are organized by functional domain. Each entry includes a stable featur
 **FT-MP-014 - Request Access to a Meal Plan**
 > As a user, I want the ability to ask for a role on a meal plan in my workspace and to answer the requests for my own plans.
 
-- Description: A member asks for a role on a plan they can read. The plan's owner, the workspace owner and a super admin answer with any role; a plan manager answers up to manager. A request nobody answers expires after 5 days. Every decision is published as a decision signal (ADR-013, ADR-015).
+- Description: A member asks for a role on a plan they can read. The plan's owner and the workspace owner answer with any role; a plan super admin answers up to plan super admin and a plan admin up to plan admin. A plan manager does not answer. A request nobody answers expires after 5 days. Every decision is published as a decision signal (ADR-013, ADR-015).
 - Priority: High
 - Implementation Phase: 3
 - Available To: Residential, Commercial
@@ -521,7 +521,7 @@ Features are organized by functional domain. Each entry includes a stable featur
 **FT-MP-015 - Make a Meal Plan Private**
 > As a user, I want the ability to make my meal plans private.
 
-- Description: A private plan is listed and read only by its owner, the workspace owner, a workspace super admin and the members holding a plan role on it. Everyone else gets "not found". The plan's owner, the workspace owner, a super admin and a plan manager set the visibility. This is a recorded exception to ADR-010 (ADR-015).
+- Description: A private plan is listed and read only by its owner, the workspace owner and the members holding a plan role on it. Everyone else, a workspace super admin without a plan role included, gets "not found". The plan's owner, the workspace owner, a plan manager, a plan admin and a plan super admin set the visibility. This is a recorded exception to ADR-010 (ADR-015).
 - Priority: High
 - Implementation Phase: 3
 - Available To: Residential, Commercial
