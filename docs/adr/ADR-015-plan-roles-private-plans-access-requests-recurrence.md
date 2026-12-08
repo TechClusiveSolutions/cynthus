@@ -224,3 +224,19 @@ the fewest places:
 - A plan role needs a right that is not on the list above, or delete becomes a role's right.
 - The audit engine needs a decision that is not published as a signal.
 - Invitations need more than the seams above.
+
+## Amendment 1 (2026-12-08): plans, schedules and meals replace recurrence
+
+The owner decided on 2026-12-06 and 2026-12-08 that a meal plan has a start date, an end date and a cadence, holds
+schedules, and that schedules hold meals (meal plans design, Revision 2026-12-08, cynthus issue 105).
+
+- The recurrence rule of this ADR is withdrawn. A plan no longer repeats as a series that copies itself. The cadence and
+  the dates repeat the plan, and the dates it produces are derived on request. No series, no copy and no Scheduler tick
+  for recurrence. The two internal recurrence ticks named in cynthus-shared stay unused.
+- Plan roles, private plans and access requests are unchanged. They cover the whole plan, including its schedules and
+  meals. A schedule has no roles of its own.
+- A schedule is in exactly one plan and a meal is in exactly one schedule.
+- A custom cadence, custom configuration or span over 5 years is an advanced feature. It is refused with 403
+  `FeatureNotAvailable` until entitlements exist (cynthus issue 95).
+- The work plan above gains: S1 (issue 201), S2 (issue 202) and S4b (issue 260) replace the recurring plans slice
+  (issue 256), which becomes the derived occurrences view.
