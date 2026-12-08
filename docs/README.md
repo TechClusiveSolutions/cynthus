@@ -20,7 +20,7 @@
   - What it is: Design of the cynthus-env script that builds, runs, tests and removes the whole stack
   - Version: 1.0
 - [features/meal-plans.md](features/meal-plans.md)
-  - What it is: Design of meal plans: durations, frequencies, templates, sharing and plan roles, private plans, recurrence
+  - What it is: Design of meal plans: plans, schedules and meals, cadences, schedule configurations, templates, sharing and plan roles, private plans
   - Version: 1.0
 - [features/partner-service-list.md](features/partner-service-list.md)
   - What it is: Design of the Partner service list request: signals, events, a decorator router with dependency injection, and the partner:read check

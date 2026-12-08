@@ -1,4 +1,4 @@
-# Meal plans (create, share, template, recur and make private)
+# Meal plans (create, share, template and make private)
 
 Type: application feature. Repositories: cynthus-core (module `meal`), cynthus-shared, cynthus-trust, cynthus. Tracking issue: cynthus#90.
 Walked through with the owner section by section, 2026-11-18 to 2026-11-20. Slices: cynthus#91, cynthus-shared#162 and #163,
@@ -256,6 +256,58 @@ The owner approved these changes while ADR-015 was written. They override the te
 - The plan facts (`created`, `updated`, `deleted`) are published by `cynthus-meal`, the handler, not by the Core API.
 - Feature Registry: FT-MP-012 templates and FT-MP-016 recurring plans (phase 2); FT-MP-013 sharing, FT-MP-014 access
   requests and FT-MP-015 private plans (phase 3). FT-MP-011 was already used by the catalog.
+
+### Revision 2026-12-08 (plans, schedules and meals; cynthus issue 105)
+
+The owner approved this model on 2026-12-06 and its decisions on 2026-12-08. It overrides every earlier part of this
+document that gives a plan a duration, a frequency, a recurrence or a series. The approved plan is meal-plans-r2.
+
+- One user-facing meal plan has a start date, an end date and a cadence: daily, weekly or yearly (standard), or custom
+  (advanced). The system derives the interval, stored as `cycle_count`. A weekly plan from 2027-04-06 to 2027-05-31 has
+  8 cycles, counting the last partial one. A standard plan spans 1 day to 5 years; a longer span is advanced.
+- The user does not see that plans and schedules are separate objects. Internally a plan holds one or more schedules,
+  and a schedule holds meals. This follows storage locations, shelves and items, with one difference: a schedule is in
+  exactly one plan and a meal is in exactly one schedule, where an item can sit on two shelves.
+- A schedule says who, when and where. It has a name, a configuration, meal slots with an optional time window (start
+  and end), days that fit the plan's cadence, attendees (workspace user ids, no invitation flow yet), a nullable
+  `place_id` with no foreign key (D9), and a position in the plan.
+- A schedule is chosen from a list of configurations. The standard list is the four frequencies: `one_a_day`,
+  `two_a_day`, `three_a_day` (Breakfast, Lunch, Dinner) and `three_and_snacks` (three meals plus two snacks). A custom
+  configuration is a paid feature. The number of meals is never limited directly: the options are templates, and the
+  subscription level decides which are available.
+- Until entitlements exist (cynthus issue 95), only standard options are offered and a custom cadence, configuration
+  or span answers 403 `FeatureNotAvailable` with "That option is not part of your plan yet."
+- Plan recurrence and the series are dropped (this replaces D8, FT-MP-016 as a series feature and slice S8). The
+  cadence and the dates already repeat the plan. S8 becomes a derived view of the dates a plan produces in a range,
+  `GET /api/v1/meal-plans/{id}/occurrences?from&to`, with no Scheduler tick and no job.
+- `week_start` stays a user setting (Sunday or Monday, default Monday). It only decides where week boundaries fall when
+  cycles are counted. A weekly plan may start on any day.
+- Plan roles cover the whole plan. A schedule has no roles of its own. Owner rules, private plans, the creator's
+  `plan_manager` and access requests are unchanged.
+- The model released in cynthus-shared v0.21.0 is replaced in v0.22.0, not extended. No service uses it yet.
+- Messaging: facts `public.meal.schedule.created`, `.updated` and `.deleted`; operations `create_schedule`,
+  `get_schedule`, `list_schedules`, `update_schedule` and `delete_schedule`; plan facts at schema 3 carry `cadence`,
+  `cycle_count` and `schedule_count` and drop `series_id`.
+- Routes: `/api/v1/meal-plans`, `/api/v1/meal-plans/{id}/schedules` and `/api/v1/meal-plan-configurations`. Tables in
+  schema `meal`: `plans`, `schedules`, `schedule_slots`, `schedule_attendees`, `plan_creator_grants` and
+  `processed_requests`. Deleting a plan soft deletes its schedules.
+- Examples used as test cases: Jill and Jack, weekday lunch 12:00 to 13:00, 2027-01-01 to 2027-12-31; Fred and George,
+  breakfast and dinner every day; Nancy and Drew, coffee Monday and Friday 17:30 to 18:00 and Wednesday 07:00 to 07:30,
+  weekly for 3 months; Jill with Jack on Tuesday lunch and with Jane on Wednesday dinner as two schedules in one plan.
+
+Revised slices (they replace the list below where they differ):
+
+- S0 cynthus, size S: this revision (issue 105).
+- S1 cynthus-shared, size S: schedule signals, schema 3 plan payload, `CoreMealSignalSubscription` (issue 201).
+- S2 cynthus-shared, size M: `PlanCadence`, `MealPlan`, `MealSchedule`, slots with an end time, configurations, events.
+  Release v0.22.0 with S1 (issue 202).
+- S3 cynthus-trust: done (pull request 92).
+- S4 cynthus-core, size M: the module and plans (issue 252). S4b, size M: schedules, configurations, attendees (issue
+  260). S5 templates save a plan and its schedules. S6 and S7 are unchanged. S8, size S: occurrences. S9: the
+  end-to-end scenario with schedules.
+
+Order: S0, S1, S2 and the emulator change (cynthus-emulators issue 40) in parallel; release v0.22.0; S4; S4b; then S5,
+S6 and S8; then S7; then S9.
 
 ## Slices
 
