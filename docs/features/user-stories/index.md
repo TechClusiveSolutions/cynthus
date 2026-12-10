@@ -10,3 +10,5 @@ Each document is added by its own issue. A category appears here when its docume
 - [Meal suggestion: signals and API](meal-suggestion-interfaces.md): the signals, producer and consumer matrix, API requests and responses and examples behind the meal suggestion stories (FT-MP-001, FT-MP-005). Issue 108.
 - [Meal plans: signals and API](meal-plan-interfaces.md): the signals, producer and consumer matrix, API requests and responses and examples behind the plan, schedule, meal, template, sharing and privacy stories. Issue 108.
 - [Meal votes: signals and API](meal-vote-interfaces.md): the same for the group vote stories (FT-MP-007 to 010). Issue 108.
+- [Recipe Management](recipe-management.md): recipes, ingredients and recipe libraries (FT-RM). Issue 109.
+- [Recipes: signals and API](recipe-interfaces.md): the signals, producer and consumer matrix, API requests and responses and examples behind the recipe stories. Issue 109.

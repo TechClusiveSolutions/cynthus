@@ -647,6 +647,8 @@ User stories: [meal-planning.md](user-stories/meal-planning.md).
 
 ### Domain: Recipe Management
 
+User stories: [recipe-management.md](user-stories/recipe-management.md).
+
 ---
 
 **FT-RM-001 - Create a Recipe Library and Assign Roles**
