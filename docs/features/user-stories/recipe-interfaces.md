@@ -38,6 +38,7 @@ Catalog only:
 - `public.recipe.library.access_requested`, `.access_answered`, `.access_changed`, `.access_revoked` (proposed, not in the catalog; they mirror the meal plan signals)
 - `audit.recipe.library.role_assigned`, `.role_revoked`
 - `public.recipe.share.invited`, `.invitation_answered`, `.invitation_withdrawn`, `.access_requested`, `.access_answered` (proposed, not in the catalog)
+- `public.recipe.import_batch.requested`, `.item_finished`, `.finished` (proposed, not in the catalog)
 - `public.recipe.scaled`
 - `public.recipe.substitution.requested`, `.suggested`
 - `public.recipe.variant.saved`
@@ -75,6 +76,12 @@ By signal:
 - `public.recipe.share.invited`, `.invitation_answered`, `.invitation_withdrawn`, `.access_requested`, `.access_answered`
   - Producer: cynthus-recipe.
   - Consumers: cynthus-session (notifications), cynthus-worker (email), cynthus-audit.
+- `public.recipe.import_batch.requested`
+  - Producer: cynthus-core-api.
+  - Consumers: cynthus-worker.
+- `public.recipe.import_batch.item_finished`, `.finished`
+  - Producer: cynthus-worker.
+  - Consumers: cynthus-session (notifications), cynthus-audit.
 - `public.recipe.scaled`
   - Producer: cynthus-recipe.
   - Consumers: cynthus-core-api, cynthus-analysis, cynthus-audit.
@@ -1004,14 +1011,150 @@ By service:
 }
 ```
 
-### public.recipe.scaled: success (proposed payload)
+### public.recipe.import_batch.requested: success (proposed payload)
 
 ```json
 {
   "event_id": "eeeeeeee-0000-4000-8000-000000000034",
+  "event_type": "public.recipe.import_batch.requested",
+  "lifecycle_action": "created",
+  "correlation_id": "cccccccc-0000-4000-8000-000000000034",
+  "organization_id": "11111111-0000-4000-8000-000000000001",
+  "workspace_id": "22222222-0000-4000-8000-000000000001",
+  "actor_id": "33333333-0000-4000-8000-000000000001",
+  "timestamp": "2026-12-10T18:00:00+00:00",
+  "payload": {
+    "schema_version": 1,
+    "batch_id": "88888888-0000-4000-8000-000000000001",
+    "kind": "url",
+    "item_count": 3
+  }
+}
+```
+
+### public.recipe.import_batch.requested: refused payload (error)
+
+```json
+{
+  "rejected": {
+    "event_id": "eeeeeeee-0000-4000-8000-000000000034",
+    "event_type": "public.recipe.import_batch.requested",
+    "lifecycle_action": "created",
+    "correlation_id": "cccccccc-0000-4000-8000-000000000034",
+    "organization_id": "11111111-0000-4000-8000-000000000001",
+    "workspace_id": "22222222-0000-4000-8000-000000000001",
+    "actor_id": "33333333-0000-4000-8000-000000000001",
+    "timestamp": "2026-12-10T18:00:00+00:00",
+    "payload": {
+      "schema_version": 1,
+      "kind": "url",
+      "item_count": 3
+    }
+  },
+  "reason": "batch_id is required"
+}
+```
+
+### public.recipe.import_batch.item_finished: success (proposed payload)
+
+```json
+{
+  "event_id": "eeeeeeee-0000-4000-8000-000000000035",
+  "event_type": "public.recipe.import_batch.item_finished",
+  "lifecycle_action": "updated",
+  "correlation_id": "cccccccc-0000-4000-8000-000000000035",
+  "organization_id": "11111111-0000-4000-8000-000000000001",
+  "workspace_id": "22222222-0000-4000-8000-000000000001",
+  "actor_id": "33333333-0000-4000-8000-000000000001",
+  "timestamp": "2026-12-10T18:00:00+00:00",
+  "payload": {
+    "schema_version": 1,
+    "batch_id": "88888888-0000-4000-8000-000000000001",
+    "position": 1,
+    "status": 201,
+    "recipe_id": "44444444-0000-4000-8000-000000000001"
+  }
+}
+```
+
+### public.recipe.import_batch.item_finished: refused payload (error)
+
+```json
+{
+  "rejected": {
+    "event_id": "eeeeeeee-0000-4000-8000-000000000035",
+    "event_type": "public.recipe.import_batch.item_finished",
+    "lifecycle_action": "updated",
+    "correlation_id": "cccccccc-0000-4000-8000-000000000035",
+    "organization_id": "11111111-0000-4000-8000-000000000001",
+    "workspace_id": "22222222-0000-4000-8000-000000000001",
+    "actor_id": "33333333-0000-4000-8000-000000000001",
+    "timestamp": "2026-12-10T18:00:00+00:00",
+    "payload": {
+      "schema_version": 1,
+      "position": 1,
+      "status": 201,
+      "recipe_id": "44444444-0000-4000-8000-000000000001"
+    }
+  },
+  "reason": "batch_id is required"
+}
+```
+
+### public.recipe.import_batch.finished: success (proposed payload)
+
+```json
+{
+  "event_id": "eeeeeeee-0000-4000-8000-000000000036",
+  "event_type": "public.recipe.import_batch.finished",
+  "lifecycle_action": "updated",
+  "correlation_id": "cccccccc-0000-4000-8000-000000000036",
+  "organization_id": "11111111-0000-4000-8000-000000000001",
+  "workspace_id": "22222222-0000-4000-8000-000000000001",
+  "actor_id": "33333333-0000-4000-8000-000000000001",
+  "timestamp": "2026-12-10T18:00:00+00:00",
+  "payload": {
+    "schema_version": 1,
+    "batch_id": "88888888-0000-4000-8000-000000000001",
+    "imported": 2,
+    "already_saved": 0,
+    "failed": 1
+  }
+}
+```
+
+### public.recipe.import_batch.finished: refused payload (error)
+
+```json
+{
+  "rejected": {
+    "event_id": "eeeeeeee-0000-4000-8000-000000000036",
+    "event_type": "public.recipe.import_batch.finished",
+    "lifecycle_action": "updated",
+    "correlation_id": "cccccccc-0000-4000-8000-000000000036",
+    "organization_id": "11111111-0000-4000-8000-000000000001",
+    "workspace_id": "22222222-0000-4000-8000-000000000001",
+    "actor_id": "33333333-0000-4000-8000-000000000001",
+    "timestamp": "2026-12-10T18:00:00+00:00",
+    "payload": {
+      "schema_version": 1,
+      "imported": 2,
+      "already_saved": 0,
+      "failed": 1
+    }
+  },
+  "reason": "batch_id is required"
+}
+```
+
+### public.recipe.scaled: success (proposed payload)
+
+```json
+{
+  "event_id": "eeeeeeee-0000-4000-8000-000000000037",
   "event_type": "public.recipe.scaled",
   "lifecycle_action": "updated",
-  "correlation_id": "cccccccc-0000-4000-8000-000000000034",
+  "correlation_id": "cccccccc-0000-4000-8000-000000000037",
   "organization_id": "11111111-0000-4000-8000-000000000001",
   "workspace_id": "22222222-0000-4000-8000-000000000001",
   "actor_id": "33333333-0000-4000-8000-000000000001",
@@ -1030,10 +1173,10 @@ By service:
 ```json
 {
   "rejected": {
-    "event_id": "eeeeeeee-0000-4000-8000-000000000034",
+    "event_id": "eeeeeeee-0000-4000-8000-000000000037",
     "event_type": "public.recipe.scaled",
     "lifecycle_action": "updated",
-    "correlation_id": "cccccccc-0000-4000-8000-000000000034",
+    "correlation_id": "cccccccc-0000-4000-8000-000000000037",
     "organization_id": "11111111-0000-4000-8000-000000000001",
     "workspace_id": "22222222-0000-4000-8000-000000000001",
     "actor_id": "33333333-0000-4000-8000-000000000001",
@@ -1052,10 +1195,10 @@ By service:
 
 ```json
 {
-  "event_id": "eeeeeeee-0000-4000-8000-000000000035",
+  "event_id": "eeeeeeee-0000-4000-8000-000000000038",
   "event_type": "public.recipe.substitution.requested",
   "lifecycle_action": "created",
-  "correlation_id": "cccccccc-0000-4000-8000-000000000035",
+  "correlation_id": "cccccccc-0000-4000-8000-000000000038",
   "organization_id": "11111111-0000-4000-8000-000000000001",
   "workspace_id": "22222222-0000-4000-8000-000000000001",
   "actor_id": "33333333-0000-4000-8000-000000000001",
@@ -1074,10 +1217,10 @@ By service:
 ```json
 {
   "rejected": {
-    "event_id": "eeeeeeee-0000-4000-8000-000000000035",
+    "event_id": "eeeeeeee-0000-4000-8000-000000000038",
     "event_type": "public.recipe.substitution.requested",
     "lifecycle_action": "created",
-    "correlation_id": "cccccccc-0000-4000-8000-000000000035",
+    "correlation_id": "cccccccc-0000-4000-8000-000000000038",
     "organization_id": "11111111-0000-4000-8000-000000000001",
     "workspace_id": "22222222-0000-4000-8000-000000000001",
     "actor_id": "33333333-0000-4000-8000-000000000001",
@@ -1096,10 +1239,10 @@ By service:
 
 ```json
 {
-  "event_id": "eeeeeeee-0000-4000-8000-000000000036",
+  "event_id": "eeeeeeee-0000-4000-8000-000000000039",
   "event_type": "public.recipe.substitution.suggested",
   "lifecycle_action": "created",
-  "correlation_id": "cccccccc-0000-4000-8000-000000000036",
+  "correlation_id": "cccccccc-0000-4000-8000-000000000039",
   "organization_id": "11111111-0000-4000-8000-000000000001",
   "workspace_id": "22222222-0000-4000-8000-000000000001",
   "actor_id": "33333333-0000-4000-8000-000000000001",
@@ -1124,10 +1267,10 @@ By service:
 ```json
 {
   "rejected": {
-    "event_id": "eeeeeeee-0000-4000-8000-000000000036",
+    "event_id": "eeeeeeee-0000-4000-8000-000000000039",
     "event_type": "public.recipe.substitution.suggested",
     "lifecycle_action": "created",
-    "correlation_id": "cccccccc-0000-4000-8000-000000000036",
+    "correlation_id": "cccccccc-0000-4000-8000-000000000039",
     "organization_id": "11111111-0000-4000-8000-000000000001",
     "workspace_id": "22222222-0000-4000-8000-000000000001",
     "actor_id": "33333333-0000-4000-8000-000000000001",
@@ -1152,10 +1295,10 @@ By service:
 
 ```json
 {
-  "event_id": "eeeeeeee-0000-4000-8000-000000000037",
+  "event_id": "eeeeeeee-0000-4000-8000-000000000040",
   "event_type": "public.recipe.variant.saved",
   "lifecycle_action": "created",
-  "correlation_id": "cccccccc-0000-4000-8000-000000000037",
+  "correlation_id": "cccccccc-0000-4000-8000-000000000040",
   "organization_id": "11111111-0000-4000-8000-000000000001",
   "workspace_id": "22222222-0000-4000-8000-000000000001",
   "actor_id": "33333333-0000-4000-8000-000000000001",
@@ -1174,10 +1317,10 @@ By service:
 ```json
 {
   "rejected": {
-    "event_id": "eeeeeeee-0000-4000-8000-000000000037",
+    "event_id": "eeeeeeee-0000-4000-8000-000000000040",
     "event_type": "public.recipe.variant.saved",
     "lifecycle_action": "created",
-    "correlation_id": "cccccccc-0000-4000-8000-000000000037",
+    "correlation_id": "cccccccc-0000-4000-8000-000000000040",
     "organization_id": "11111111-0000-4000-8000-000000000001",
     "workspace_id": "22222222-0000-4000-8000-000000000001",
     "actor_id": "33333333-0000-4000-8000-000000000001",
@@ -1196,10 +1339,10 @@ By service:
 
 ```json
 {
-  "event_id": "eeeeeeee-0000-4000-8000-000000000038",
+  "event_id": "eeeeeeee-0000-4000-8000-000000000041",
   "event_type": "internal.recipe.modification.clinically_suggested",
   "lifecycle_action": "created",
-  "correlation_id": "cccccccc-0000-4000-8000-000000000038",
+  "correlation_id": "cccccccc-0000-4000-8000-000000000041",
   "organization_id": "11111111-0000-4000-8000-000000000001",
   "workspace_id": "22222222-0000-4000-8000-000000000001",
   "actor_id": "33333333-0000-4000-8000-000000000001",
@@ -1217,10 +1360,10 @@ By service:
 ```json
 {
   "rejected": {
-    "event_id": "eeeeeeee-0000-4000-8000-000000000038",
+    "event_id": "eeeeeeee-0000-4000-8000-000000000041",
     "event_type": "internal.recipe.modification.clinically_suggested",
     "lifecycle_action": "created",
-    "correlation_id": "cccccccc-0000-4000-8000-000000000038",
+    "correlation_id": "cccccccc-0000-4000-8000-000000000041",
     "organization_id": "11111111-0000-4000-8000-000000000001",
     "workspace_id": "22222222-0000-4000-8000-000000000001",
     "actor_id": "33333333-0000-4000-8000-000000000001",
@@ -1238,10 +1381,10 @@ By service:
 
 ```json
 {
-  "event_id": "eeeeeeee-0000-4000-8000-000000000039",
+  "event_id": "eeeeeeee-0000-4000-8000-000000000042",
   "event_type": "internal.recipe.pricing.updated",
   "lifecycle_action": "updated",
-  "correlation_id": "cccccccc-0000-4000-8000-000000000039",
+  "correlation_id": "cccccccc-0000-4000-8000-000000000042",
   "organization_id": "11111111-0000-4000-8000-000000000001",
   "workspace_id": "22222222-0000-4000-8000-000000000001",
   "actor_id": "33333333-0000-4000-8000-000000000001",
@@ -1260,10 +1403,10 @@ By service:
 ```json
 {
   "rejected": {
-    "event_id": "eeeeeeee-0000-4000-8000-000000000039",
+    "event_id": "eeeeeeee-0000-4000-8000-000000000042",
     "event_type": "internal.recipe.pricing.updated",
     "lifecycle_action": "updated",
-    "correlation_id": "cccccccc-0000-4000-8000-000000000039",
+    "correlation_id": "cccccccc-0000-4000-8000-000000000042",
     "organization_id": "11111111-0000-4000-8000-000000000001",
     "workspace_id": "22222222-0000-4000-8000-000000000001",
     "actor_id": "33333333-0000-4000-8000-000000000001",
@@ -1282,10 +1425,10 @@ By service:
 
 ```json
 {
-  "event_id": "eeeeeeee-0000-4000-8000-000000000040",
+  "event_id": "eeeeeeee-0000-4000-8000-000000000043",
   "event_type": "internal.recipe.nutrition.enriched",
   "lifecycle_action": "updated",
-  "correlation_id": "cccccccc-0000-4000-8000-000000000040",
+  "correlation_id": "cccccccc-0000-4000-8000-000000000043",
   "organization_id": "11111111-0000-4000-8000-000000000001",
   "workspace_id": "22222222-0000-4000-8000-000000000001",
   "actor_id": "33333333-0000-4000-8000-000000000001",
@@ -1307,10 +1450,10 @@ By service:
 ```json
 {
   "rejected": {
-    "event_id": "eeeeeeee-0000-4000-8000-000000000040",
+    "event_id": "eeeeeeee-0000-4000-8000-000000000043",
     "event_type": "internal.recipe.nutrition.enriched",
     "lifecycle_action": "updated",
-    "correlation_id": "cccccccc-0000-4000-8000-000000000040",
+    "correlation_id": "cccccccc-0000-4000-8000-000000000043",
     "organization_id": "11111111-0000-4000-8000-000000000001",
     "workspace_id": "22222222-0000-4000-8000-000000000001",
     "actor_id": "33333333-0000-4000-8000-000000000001",
@@ -1332,10 +1475,10 @@ By service:
 
 ```json
 {
-  "event_id": "eeeeeeee-0000-4000-8000-000000000041",
+  "event_id": "eeeeeeee-0000-4000-8000-000000000044",
   "event_type": "internal.recipe.scrape.url_submitted",
   "lifecycle_action": "created",
-  "correlation_id": "cccccccc-0000-4000-8000-000000000041",
+  "correlation_id": "cccccccc-0000-4000-8000-000000000044",
   "organization_id": "11111111-0000-4000-8000-000000000001",
   "workspace_id": "22222222-0000-4000-8000-000000000001",
   "actor_id": "33333333-0000-4000-8000-000000000001",
@@ -1352,10 +1495,10 @@ By service:
 ```json
 {
   "rejected": {
-    "event_id": "eeeeeeee-0000-4000-8000-000000000041",
+    "event_id": "eeeeeeee-0000-4000-8000-000000000044",
     "event_type": "internal.recipe.scrape.url_submitted",
     "lifecycle_action": "created",
-    "correlation_id": "cccccccc-0000-4000-8000-000000000041",
+    "correlation_id": "cccccccc-0000-4000-8000-000000000044",
     "organization_id": "11111111-0000-4000-8000-000000000001",
     "workspace_id": "22222222-0000-4000-8000-000000000001",
     "actor_id": "33333333-0000-4000-8000-000000000001",
@@ -1372,10 +1515,10 @@ By service:
 
 ```json
 {
-  "event_id": "eeeeeeee-0000-4000-8000-000000000042",
+  "event_id": "eeeeeeee-0000-4000-8000-000000000045",
   "event_type": "internal.recipe.scrape.completed",
   "lifecycle_action": "created",
-  "correlation_id": "cccccccc-0000-4000-8000-000000000042",
+  "correlation_id": "cccccccc-0000-4000-8000-000000000045",
   "organization_id": "11111111-0000-4000-8000-000000000001",
   "workspace_id": "22222222-0000-4000-8000-000000000001",
   "actor_id": "33333333-0000-4000-8000-000000000001",
@@ -1394,10 +1537,10 @@ By service:
 ```json
 {
   "rejected": {
-    "event_id": "eeeeeeee-0000-4000-8000-000000000042",
+    "event_id": "eeeeeeee-0000-4000-8000-000000000045",
     "event_type": "internal.recipe.scrape.completed",
     "lifecycle_action": "created",
-    "correlation_id": "cccccccc-0000-4000-8000-000000000042",
+    "correlation_id": "cccccccc-0000-4000-8000-000000000045",
     "organization_id": "11111111-0000-4000-8000-000000000001",
     "workspace_id": "22222222-0000-4000-8000-000000000001",
     "actor_id": "33333333-0000-4000-8000-000000000001",
@@ -3841,6 +3984,315 @@ Error:
   "status": 409,
   "result": null,
   "error": "This request is no longer waiting."
+}
+```
+
+## Batch and multiple page imports (proposed)
+
+None of this exists. The worker runs a batch and asks the recipe service for one item at a time with the built import operations, passing the owner's authority; how it does that without storing the caller's token needs a design.
+
+### Import several recipes from a list of web addresses
+
+Story: [Import several recipes from a list of web addresses](recipe-management.md#import-several-recipes-from-a-list-of-web-addresses). Call: `POST /api/v1/recipes/import-batches`. Needs `recipe:write`.
+
+Request:
+
+```json
+{
+  "urls": [
+    "https://recipes.example.com/a",
+    "https://recipes.example.com/b"
+  ]
+}
+```
+
+Success:
+
+```json
+{
+  "status": 202,
+  "result": {
+    "batch_id": "88888888-0000-4000-8000-000000000001",
+    "state": "waiting",
+    "total": 3,
+    "imported": 0,
+    "failed": 0
+  },
+  "error": null
+}
+```
+
+Error:
+
+```json
+{
+  "status": 422,
+  "result": null,
+  "error": "A batch can hold at most 50 addresses."
+}
+```
+
+### Import several pictures at once
+
+Story: [Import several pictures at once](recipe-management.md#import-several-pictures-at-once). Call: `POST /api/v1/recipes/import-batches/pictures`. Needs `recipe:write`.
+
+Request:
+
+```json
+{
+  "files": [
+    "card1.jpg",
+    "card2.jpg"
+  ]
+}
+```
+
+Success:
+
+```json
+{
+  "status": 202,
+  "result": {
+    "batch_id": "88888888-0000-4000-8000-000000000001",
+    "state": "waiting",
+    "total": 3,
+    "imported": 0,
+    "failed": 0
+  },
+  "error": null
+}
+```
+
+Error:
+
+```json
+{
+  "status": 413,
+  "result": null,
+  "error": "the picture must be at most 8 MB"
+}
+```
+
+Error:
+
+```json
+{
+  "status": 422,
+  "result": null,
+  "error": "A batch can hold at most 20 pictures."
+}
+```
+
+### Follow and finish a batch import
+
+Story: [Follow and finish a batch import](recipe-management.md#follow-and-finish-a-batch-import). Call: `GET /api/v1/recipes/import-batches/{batch_id}`. Needs `recipe:read`.
+
+Request:
+
+No body.
+
+Success:
+
+```json
+{
+  "status": 200,
+  "result": {
+    "batch_id": "88888888-0000-4000-8000-000000000001",
+    "state": "finished",
+    "total": 3,
+    "imported": 2,
+    "failed": 1,
+    "items": [
+      {
+        "position": 3,
+        "state": "failed",
+        "reason": "No structured recipe was found on that page."
+      }
+    ]
+  },
+  "error": null
+}
+```
+
+Error:
+
+```json
+{
+  "status": 404,
+  "result": null,
+  "error": "import not found"
+}
+```
+
+Stop is `POST /api/v1/recipes/import-batches/{batch_id}/stop` and retry is `POST /api/v1/recipes/import-batches/{batch_id}/retry`.
+
+Success:
+
+```json
+{
+  "status": 200,
+  "result": {
+    "batch_id": "88888888-0000-4000-8000-000000000001",
+    "state": "stopped",
+    "total": 3,
+    "imported": 0,
+    "failed": 0
+  },
+  "error": null
+}
+```
+
+Error:
+
+```json
+{
+  "status": 409,
+  "result": null,
+  "error": "This import has already finished."
+}
+```
+
+### Import one recipe from several pictures
+
+Story: [Import one recipe from several pictures](recipe-management.md#import-one-recipe-from-several-pictures). Call: `POST /api/v1/recipes/import/images`. Needs `recipe:write`.
+
+Request:
+
+```json
+{
+  "files": [
+    "front.jpg",
+    "back.jpg"
+  ]
+}
+```
+
+Success:
+
+```json
+{
+  "status": 201,
+  "result": {
+    "id": "44444444-0000-4000-8000-000000000001",
+    "owner_id": "33333333-0000-4000-8000-000000000001",
+    "title": "Gran's pancakes",
+    "description": "Quick tacos",
+    "servings": 4,
+    "prep_minutes": 10,
+    "cook_minutes": 20,
+    "total_minutes": 30,
+    "author": null,
+    "image_url": null,
+    "source": "image",
+    "source_url": null,
+    "source_name": "card.jpg",
+    "created_at": "2026-12-10T18:00:00+00:00",
+    "updated_at": "2026-12-10T18:00:00+00:00",
+    "ingredients": [
+      {
+        "text": "1 lb ground beef",
+        "quantity": 1.0,
+        "unit": "lb",
+        "name": "ground beef"
+      },
+      {
+        "text": "8 corn tortillas",
+        "quantity": 8.0,
+        "unit": null,
+        "name": "corn tortillas"
+      }
+    ],
+    "steps": [
+      "Brown the beef.",
+      "Warm the tortillas and fill them."
+    ]
+  },
+  "error": null
+}
+```
+
+Error:
+
+```json
+{
+  "status": 422,
+  "result": null,
+  "error": "no recipe could be read from that image"
+}
+```
+
+### Check an imported recipe before relying on it
+
+Story: [Check an imported recipe before relying on it](recipe-management.md#check-an-imported-recipe-before-relying-on-it). Call: `POST /api/v1/recipes/{recipe_id}/confirm`. Needs `recipe:write`.
+
+Request:
+
+```json
+{}
+```
+
+Success:
+
+```json
+{
+  "status": 200,
+  "result": {
+    "id": "44444444-0000-4000-8000-000000000001",
+    "owner_id": "33333333-0000-4000-8000-000000000001",
+    "title": "Gran's pancakes",
+    "description": "Quick tacos",
+    "servings": 4,
+    "prep_minutes": 10,
+    "cook_minutes": 20,
+    "total_minutes": 30,
+    "author": null,
+    "image_url": null,
+    "source": "image",
+    "source_url": null,
+    "source_name": "card.jpg",
+    "created_at": "2026-12-10T18:00:00+00:00",
+    "updated_at": "2026-12-10T18:00:00+00:00",
+    "ingredients": [
+      {
+        "text": "1 lb ground beef",
+        "quantity": 1.0,
+        "unit": "lb",
+        "name": "ground beef"
+      },
+      {
+        "text": "8 corn tortillas",
+        "quantity": 8.0,
+        "unit": null,
+        "name": "corn tortillas"
+      }
+    ],
+    "steps": [
+      "Brown the beef.",
+      "Warm the tortillas and fill them."
+    ],
+    "needs_checking": false
+  },
+  "error": null
+}
+```
+
+Error:
+
+```json
+{
+  "status": 403,
+  "result": null,
+  "error": "Only the owner or a manager can confirm this recipe."
+}
+```
+
+Error:
+
+```json
+{
+  "status": 404,
+  "result": null,
+  "error": "recipe not found"
 }
 ```
 

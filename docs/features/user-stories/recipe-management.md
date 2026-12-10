@@ -690,6 +690,18 @@ Note: The signals, API calls and examples are in [Recipes: signals and API](reci
 
 ## Bringing recipes in
 
+### How importing works today
+
+This describes the code on the `dev` branch of cynthus-core.
+
+- The Core API accepts the request, publishes `public.recipe.recipe.requested` and answers "accepted". The recipe service does the whole import itself and publishes the answer.
+- The worker service plays no part. Its tasks handle inventory signals only. The Signal Catalog plans worker signals for web, picture and blog imports; the code does not use them.
+- There is no batch import. Each request imports one web address or one picture.
+- Web address: only public `http` or `https` addresses on ports 80 and 443; redirects are refused; at most 3 MB and 20 seconds. The page must publish schema.org recipe data in JSON-LD. The same address cannot be imported twice by the same person in a workspace.
+- Picture: the Core API checks type and size (8 MB), then holds the picture for 2 minutes. The recipe service takes it once, removes it, and reads it with Tesseract, in English, for at most 60 seconds. The text needs an Ingredients heading or a Directions, Instructions, Method, Preparation, Steps or Procedure heading. The first line above them becomes the title.
+- The websocket waits 30 seconds for an answer, and an answer is kept for 2 minutes. A slow picture read can pass 30 seconds, so the page must connect again with the same correlation id.
+- A repeated delivery of a successful import returns the same recipe. A failed one is not remembered. A picture already taken cannot be read again and must be sent again.
+
 ### Import a recipe from a web page
 
 - Feature: FT-RM-004
@@ -757,7 +769,9 @@ When something goes wrong:
 
 - Wrong type or too big: refused before sending.
 - No Ingredients or Directions heading found: I am told what the card needs, or to type it in.
-- Reading takes longer than two minutes: the picture expires and I am asked to send it again.
+- The recipe service does not take the picture within two minutes of upload: it expires and I am asked to send it again.
+- Reading takes more than 60 seconds: it is refused as taking too long.
+- The page has waited 30 seconds: it asks again for the same import rather than sending a new one.
 - The text reader is down: "Reading pictures is unavailable right now. You can still type recipes in."
 
 Acceptance criteria:
@@ -802,6 +816,198 @@ Acceptance criteria:
 1. The story is not saved.
 2. Uncertain results are labeled.
 3. The source address is kept.
+
+Note: The signals, API calls and examples are in [Recipes: signals and API](recipe-interfaces.md).
+
+### Import several recipes from a list of web addresses
+
+- Feature: FT-RM-004
+- Account types and role: Residential, Commercial
+- Status: planned
+- Story: As a user, I want to paste a list of web addresses and import them all, so that moving my bookmarks takes one action.
+
+Why I want this: importing forty saved pages one at a time is work I will not do. Nothing in the code does this today.
+
+For residential users: I move my bookmarks folder into Cynthus.
+
+For business users: A new kitchen manager brings in the supplier and test recipes collected over a year.
+
+What I see: on "Import a recipe", a tab or link "Import several". It has one box, "Web addresses, one per line", the library choice, a count of addresses found, and "Start import". The limit of 50 is stated.
+
+How it works:
+
+1. I paste the addresses and choose "Start import".
+2. The page checks each line and lists any that are not web addresses before anything starts.
+3. The batch is handed to the worker, which asks the recipe service to import one address at a time, so a long batch does not hold up other people.
+4. I land on the batch page and may leave it.
+
+Notifications: one notification when the batch finishes: "38 imported, 2 already saved, 3 failed", with a link. Never one per recipe.
+
+When something goes wrong:
+
+- One address fails: the others continue.
+- An address I already have: counted as "already saved" with a link.
+- The same address twice in the list: imported once.
+- More than 50: refused before starting.
+- The worker is down: "Your import is waiting to start." Single imports still work.
+- The recipe service is down: remaining items wait and are retried, never marked failed for that reason.
+
+Acceptance criteria:
+
+1. Each address has its own result and reason.
+2. One failure does not stop the batch.
+3. Retrying creates no duplicates.
+4. I am told once, at the end.
+
+Note: The signals, API calls and examples are in [Recipes: signals and API](recipe-interfaces.md).
+
+### Import several pictures at once
+
+- Feature: FT-RM-004
+- Account types and role: Residential, Commercial
+- Status: planned
+- Story: As a user, I want to choose many photos of recipe cards, so that a whole box is imported in one go.
+
+Why I want this: a box of cards is dozens of photos. Today each is sent separately and must be read within two minutes of upload.
+
+For residential users: I photograph a family recipe box.
+
+For business users: A restaurant moves a binder of prep cards into its library.
+
+What I see: "Import several" accepts up to 20 pictures. A list shows each file name with "Remove", then "Start import".
+
+How it works:
+
+1. I choose the photos; wrong types and sizes are marked before upload.
+2. I choose "Start import" and see each upload progress in words.
+3. Once uploaded, I may leave. The pictures are held until each is processed, which needs longer storage than the 2 minutes used today.
+4. The worker feeds them one at a time to the recipe service.
+5. Each picture becomes one draft recipe for me to check.
+
+Notifications: one summary when finished, saying how many need checking.
+
+When something goes wrong:
+
+- An unreadable card: marked failed with the reason; the others continue.
+- My connection drops during upload: uploaded pictures are kept and I add the rest.
+- Text reading is down: pictures wait up to a day, then I am asked to send them again.
+- Pictures are removed after processing or when I cancel.
+
+Acceptance criteria:
+
+1. Each file has its own result.
+2. Only I can import my pictures.
+3. No picture is kept after its result.
+
+Note: The signals, API calls and examples are in [Recipes: signals and API](recipe-interfaces.md).
+
+### Follow and finish a batch import
+
+- Feature: FT-RM-004
+- Account types and role: Residential, Commercial
+- Status: planned
+- Story: As a user, I want to see how a batch is going, stop it and retry what failed, so that I stay in control.
+
+Why I want this: a long job that gives no sign of life looks broken.
+
+For residential users: I start it on my phone and check later on the laptop.
+
+For business users: A manager checks an import a staff member started.
+
+What I see: a batch page with a sentence "12 of 40 done", and a table: item, state in words (waiting, working, imported, already saved, failed), reason and link. Buttons: "Stop import" and "Retry failed".
+
+How it works:
+
+1. I open it from the notification or the Import page.
+2. Counts update without moving focus; progress is announced only when I ask and at the end.
+3. "Stop import" keeps what is already imported and cancels what is waiting.
+4. "Retry failed" runs only the failed items.
+
+Notifications: the finish summary only. A batch waiting more than 15 minutes tells me once that it is delayed.
+
+When something goes wrong:
+
+- The page cannot load: the batch carries on regardless.
+- I lose my recipe role during a batch: the rest is refused with that reason.
+- I stop it as the last item finishes: the page shows what really happened.
+
+Acceptance criteria:
+
+1. State survives closing the browser.
+2. Stopping never removes imported recipes.
+3. Retry creates no duplicates.
+
+Note: The signals, API calls and examples are in [Recipes: signals and API](recipe-interfaces.md).
+
+### Import one recipe from several pictures
+
+- Feature: FT-RM-004
+- Account types and role: Residential, Commercial
+- Status: planned
+- Story: As a user, I want to send the front and back of a card together, so that I get one recipe, not two halves.
+
+Why I want this: many cards put ingredients on one side and steps on the other. Today one picture makes one recipe, and a side without headings is refused.
+
+For residential users: A two-sided card.
+
+For business users: A prep sheet that runs to three pages.
+
+What I see: on the picture import page, "Add another page", with pages listed in order and "Move up", "Move down" and "Remove".
+
+How it works:
+
+1. I add the pictures in order.
+2. Their text is read and joined in that order.
+3. One recipe opens for checking.
+
+Notifications: as for a single import.
+
+When something goes wrong:
+
+- One page is unreadable: I am told which, and may replace it or continue without it.
+- No headings on any page: no recipe is made.
+
+Acceptance criteria:
+
+1. One recipe from all pages.
+2. Page order is mine to set.
+
+Note: The signals, API calls and examples are in [Recipes: signals and API](recipe-interfaces.md).
+
+### Check an imported recipe before relying on it
+
+- Feature: FT-RM-004
+- Account types and role: Residential, Commercial
+- Status: planned
+- Story: As a user, I want to compare an import with its source and confirm it, so that reading errors do not reach my cooking.
+
+Why I want this: a misread "1" for "7" matters. Today an import is saved as a finished recipe with no review mark.
+
+For residential users: I check quantities before cooking from Grandmother's card.
+
+For business users: A chef must verify quantities and allergens before staff may cook from it.
+
+What I see: the recipe is marked "Needs checking". The change form is open, with the source link, or the picture while I check it, and "Confirm this recipe". Lines with no quantity are listed in a summary.
+
+How it works:
+
+1. I compare each line with the source.
+2. I correct what is wrong.
+3. I choose "Confirm this recipe" and the mark goes.
+
+Notifications: in a business, managers can see what still needs checking; no repeated reminders.
+
+When something goes wrong:
+
+- I leave without confirming: it stays marked, and the mark shows in lists and meals.
+- Holding the picture for review needs it kept until I confirm; today it is removed when read.
+- The service is down: my corrections stay on screen.
+
+Acceptance criteria:
+
+1. Imports start as unchecked.
+2. Unchecked recipes are labeled in words everywhere.
+3. Who confirmed and when is recorded.
 
 Note: The signals, API calls and examples are in [Recipes: signals and API](recipe-interfaces.md).
 
