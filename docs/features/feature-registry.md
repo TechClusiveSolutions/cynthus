@@ -544,6 +544,8 @@ User stories: [meal-planning.md](user-stories/meal-planning.md).
 
 ### Domain: Inventory Management
 
+User stories: [inventory-management.md](user-stories/inventory-management.md).
+
 ---
 
 **FT-IM-001 - Create and Manage an Inventory Location**

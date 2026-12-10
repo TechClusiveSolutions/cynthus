@@ -12,3 +12,5 @@ Each document is added by its own issue. A category appears here when its docume
 - [Meal votes: signals and API](meal-vote-interfaces.md): the same for the group vote stories (FT-MP-007 to 010). Issue 108.
 - [Recipe Management](recipe-management.md): recipes, ingredients and recipe libraries (FT-RM). Issue 109.
 - [Recipes: signals and API](recipe-interfaces.md): the signals, producer and consumer matrix, API requests and responses and examples behind the recipe stories. Issue 109.
+- [Inventory Management](inventory-management.md): storage locations, shelves and items (FT-IM). Issue 110.
+- [Inventory: signals and API](inventory-interfaces.md): the signals, producer and consumer matrix, API requests and responses and examples behind the inventory stories. Issue 110.
