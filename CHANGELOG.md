@@ -10,6 +10,8 @@ version and date.
 
 ## [Unreleased]
 
+- Add account and sign-in user stories and their interfaces (#111).
+
 - User stories for inventory management (issue 110, part of 107): `inventory-management.md` and its signals and API document `inventory-interfaces.md`, in `docs/features/user-stories/`.
 - User stories for recipe management (issue 109, part of 107): `recipe-management.md` and its signals and API document `recipe-interfaces.md`, in `docs/features/user-stories/`.
 - User stories for meal planning (issue 108, part of 107): `docs/features/user-stories/meal-planning.md` and the `index.md` of the user stories, linked from the Meal Planning section of the Feature Registry, with the signals and API documents for meal suggestions, meal plans and meal votes.
