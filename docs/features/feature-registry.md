@@ -373,6 +373,8 @@ Features are organized by functional domain. Each entry includes a stable featur
 
 ### Domain: Meal Planning
 
+User stories: [meal-planning.md](user-stories/meal-planning.md).
+
 ---
 
 **FT-MP-001 - On-Demand AI Meal Suggestion**
