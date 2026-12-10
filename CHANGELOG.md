@@ -10,6 +10,7 @@ version and date.
 
 ## [Unreleased]
 
+- User stories for inventory management (issue 110, part of 107): `inventory-management.md` and its signals and API document `inventory-interfaces.md`, in `docs/features/user-stories/`.
 - User stories for recipe management (issue 109, part of 107): `recipe-management.md` and its signals and API document `recipe-interfaces.md`, in `docs/features/user-stories/`.
 - User stories for meal planning (issue 108, part of 107): `docs/features/user-stories/meal-planning.md` and the `index.md` of the user stories, linked from the Meal Planning section of the Feature Registry, with the signals and API documents for meal suggestions, meal plans and meal votes.
 - Meal plans revision 2 (issue 105): a plan has a start date, an end date and a cadence, holds schedules, and schedules hold meals; schedules come from a list of configurations; custom options are advanced and refused until entitlements exist; plan recurrence and the series are withdrawn (ADR-015 Amendment 1) and slice S8 becomes a derived occurrences view; standard span 5 years. The Feature Registry and Signal Catalog follow with the schedule signals (cynthus-shared issue 201).
