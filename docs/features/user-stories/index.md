@@ -14,3 +14,5 @@ Each document is added by its own issue. A category appears here when its docume
 - [Recipes: signals and API](recipe-interfaces.md): the signals, producer and consumer matrix, API requests and responses and examples behind the recipe stories. Issue 109.
 - [Inventory Management](inventory-management.md): storage locations, shelves and items (FT-IM). Issue 110.
 - [Inventory: signals and API](inventory-interfaces.md): the signals, producer and consumer matrix, API requests and responses and examples behind the inventory stories. Issue 110.
+- [Accounts and sign-in](account-and-sign-in.md): registration, sign-in, passwords, sessions and account details (FT-AM). Issue 111.
+- [Accounts and sign-in: signals and API](account-and-sign-in-interfaces.md): the signals, producer and consumer matrix, API requests and responses and examples behind the account stories. Issue 111.

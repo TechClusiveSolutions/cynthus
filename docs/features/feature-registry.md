@@ -988,6 +988,8 @@ User stories: [recipe-management.md](user-stories/recipe-management.md).
 
 ### Domain: Account Management
 
+User stories: [account-and-sign-in.md](user-stories/account-and-sign-in.md).
+
 ---
 
 **FT-AM-001 - Manage Contact Information**
