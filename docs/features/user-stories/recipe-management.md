@@ -1214,7 +1214,7 @@ What I see: on the library's People page, "Invite someone" sits beside "Add a pe
 How it works:
 
 1. I enter the address, choose the role and send.
-2. The status says "Invitation sent to ana@example.com. It lasts until 15 December."
+2. The status says "Invitation sent to `ana@example.com`. It lasts until 15 December."
 3. It appears under "Invitations" as waiting.
 4. Someone without an account is asked to create one with that address first, then sees the invitation.
 
